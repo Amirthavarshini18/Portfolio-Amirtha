@@ -1,17 +1,70 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
+import portraitLineArtImg from './assets/portrait-line-art.jpg'
+import { PORTRAIT_STROKES } from './portraitStrokes'
 
 const navigation = [
-  ['The Person', '#person'],
-  ['The Curious Mind', '#mind'],
-  ['The Work', '#work'],
-  ['Beyond', '#beyond'],
-  ['Universe', '#universe'],
-  ['Connect', '#connect'],
+  { id: 'person', label: 'The Person', shortLabel: 'Person', title: 'The Person Behind the Pixels' },
+  { id: 'mind', label: 'The Curious Mind', shortLabel: 'Curious Mind', title: 'The Curious Mind' },
+  { id: 'work', label: 'The Work', shortLabel: 'The Work', title: "Things I've Brought to Life" },
+  { id: 'beyond', label: 'Beyond', shortLabel: 'Beyond', title: 'Beyond the Screen' },
+  { id: 'universe', label: 'Universe', shortLabel: 'Universe', title: 'My Little Universe' },
+  { id: 'connect', label: 'Connect', shortLabel: 'Connect', title: "Let's Connect" },
 ]
+
+const EXIT_TRANSITION_MS = 750
+const AUTO_ENTER_MS = 11500
+
+const easeInOutQuint = (t) =>
+  t < 0.5 ? 16 * t * t * t * t * t : 1 - ((-2 * t + 2) ** 5) / 2
+
+const easeOutCubic = (t) => 1 - (1 - t) ** 3
+
+const clamp01 = (v) => Math.min(Math.max(v, 0), 1)
 
 function App() {
   const [isOpening, setIsOpening] = useState(true)
+  const [isExiting, setIsExiting] = useState(false)
+  const [openingKey, setOpeningKey] = useState(0)
+  const [activeSection, setActiveSection] = useState('top')
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+  const exitTimerRef = useRef(undefined)
+  const navToggleRef = useRef(null)
+
+  const beginEnter = useCallback(() => {
+    setIsExiting((alreadyExiting) => {
+      if (alreadyExiting) return true
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (reducedMotion) {
+        setIsOpening(false)
+        return false
+      }
+      exitTimerRef.current = window.setTimeout(() => {
+        setIsOpening(false)
+        setIsExiting(false)
+      }, EXIT_TRANSITION_MS)
+      return true
+    })
+  }, [])
+
+  const replayOpening = useCallback(() => {
+    if (exitTimerRef.current !== undefined) {
+      window.clearTimeout(exitTimerRef.current)
+      exitTimerRef.current = undefined
+    }
+    setIsExiting(false)
+    setOpeningKey((k) => k + 1)
+    setIsOpening(true)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current !== undefined) {
+        window.clearTimeout(exitTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (!isOpening) return undefined
@@ -22,9 +75,9 @@ function App() {
 
     const timer = mediaQuery.matches
       ? undefined
-      : window.setTimeout(() => setIsOpening(false), 9000)
+      : window.setTimeout(beginEnter, AUTO_ENTER_MS)
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setIsOpening(false)
+      if (event.key === 'Escape') beginEnter()
     }
 
     window.addEventListener('keydown', handleKeyDown)
@@ -33,65 +86,237 @@ function App() {
       window.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
     }
-  }, [isOpening])
+  }, [isOpening, openingKey, beginEnter])
+
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll('[data-page-section]'))
+    let frameId
+
+    const updatePagePosition = () => {
+      if (frameId) return
+      frameId = window.requestAnimationFrame(() => {
+        frameId = undefined
+        const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight
+        const progress = scrollableHeight > 0
+          ? Math.min(Math.max(Math.round((window.scrollY / scrollableHeight) * 100), 0), 100)
+          : 0
+        setScrollProgress(progress)
+
+        const activeLine = window.innerHeight * 0.38
+        let currentSection = 'top'
+        sections.forEach((section) => {
+          if (section.getBoundingClientRect().top <= activeLine) {
+            currentSection = section.id
+          }
+        })
+        setActiveSection(currentSection)
+      })
+    }
+
+    window.addEventListener('scroll', updatePagePosition, { passive: true })
+    window.addEventListener('resize', updatePagePosition)
+    updatePagePosition()
+
+    return () => {
+      window.removeEventListener('scroll', updatePagePosition)
+      window.removeEventListener('resize', updatePagePosition)
+      if (frameId) window.cancelAnimationFrame(frameId)
+    }
+  }, [])
+
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll('[data-page-section]'))
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach((target) => target.classList.add('is-visible'))
+      return undefined
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach((entry) => entry.target.classList.add('is-visible'))
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 })
+
+    targets.forEach((target) => observer.observe(target))
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!isMobileNavOpen) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return
+      setIsMobileNavOpen(false)
+      navToggleRef.current?.focus()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isMobileNavOpen])
+
+  const activeLocation = navigation.find(({ id }) => id === activeSection)
 
   return (
     <>
-      {isOpening && <OpeningSequence onEnter={() => setIsOpening(false)} />}
+      {isOpening && (
+        <OpeningSequence
+          key={openingKey}
+          isExiting={isExiting}
+          onEnter={beginEnter}
+        />
+      )}
 
-      <main
-        className="phase-one-shell"
-        aria-label="Amirtha Varshini N J portfolio"
-        inert={isOpening}
+      <div
+        className={`phase-one-shell${isOpening && !isExiting ? ' is-behind-opening' : ''}`}
+        inert={isOpening && !isExiting}
       >
+        <a className="skip-to-content" href="#main-content">Skip to content</a>
         <header className="site-header">
-          <a className="brand-mark" href="#top" aria-label="Go to the top">
+          <a
+            className="brand-mark"
+            href="#top"
+            aria-label="Go to the top"
+            aria-current={activeSection === 'top' ? 'location' : undefined}
+          >
             <span>AV</span>
             <small>N J</small>
+            {activeSection === 'top' && <span className="brand-current-indicator" aria-hidden="true" />}
           </a>
-          <nav className="site-nav" aria-label="Primary navigation">
-            {navigation.map(([label, href]) => (
-              <a href={href} key={href}>{label}</a>
+          <p className="section-status" aria-live="polite">
+            <span>NOW IN</span>
+            <strong>{activeSection === 'top' ? 'Portfolio' : activeLocation?.shortLabel}</strong>
+          </p>
+          <button
+            ref={navToggleRef}
+            className="site-nav-toggle"
+            type="button"
+            aria-label={isMobileNavOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={isMobileNavOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setIsMobileNavOpen((open) => !open)}
+          >
+            <span aria-hidden="true" className={isMobileNavOpen ? 'menu-icon is-open' : 'menu-icon'}>
+              <span />
+              <span />
+            </span>
+          </button>
+          <nav
+            id="primary-navigation"
+            className={`site-nav${isMobileNavOpen ? ' is-open' : ''}`}
+            aria-label="Primary navigation"
+          >
+            {navigation.map(({ id, label }) => (
+              <a
+                href={`#${id}`}
+                key={id}
+                aria-current={activeSection === id ? 'location' : undefined}
+                onClick={() => {
+                  setIsMobileNavOpen(false)
+                  setActiveSection(id)
+                  const heading = document.getElementById(id)?.querySelector('h2')
+                  if (heading) {
+                    window.requestAnimationFrame(() => heading.focus({ preventScroll: true }))
+                  }
+                }}
+              >
+                {label}
+              </a>
             ))}
           </nav>
+          <div
+            className="reading-progress"
+            role="progressbar"
+            aria-label="Page reading progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={scrollProgress}
+          >
+            <span style={{ transform: `scaleX(${scrollProgress / 100})` }} />
+          </div>
         </header>
 
-        <section className="shell-content" id="top" aria-labelledby="portfolio-title">
-          <p className="shell-kicker">Amirtha Varshini N J / Identity 001</p>
-          <h1 id="portfolio-title">
-            A world shaped by
-            <em>curiosity.</em>
-          </h1>
-        </section>
-
-        {navigation.map(([label], index) => (
+        <main className="site-content" id="main-content" tabIndex={-1} aria-label="Portfolio content">
           <section
-            className="anchor-section"
-            id={['person', 'mind', 'work', 'beyond', 'universe', 'connect'][index]}
-            key={label}
-            aria-labelledby={`section-${index}`}
+            className="shell-content page-reveal is-visible"
+            id="top"
+            data-page-section
+            aria-labelledby="portfolio-title"
           >
-            <p>0{index + 1} / {label}</p>
-            <h2 id={`section-${index}`}>{label}</h2>
+            <p className="shell-kicker">Amirtha Varshini N J / Identity 001</p>
+            <h1 id="portfolio-title">
+              A world shaped by
+              <em>curiosity.</em>
+            </h1>
+            <button
+              className="replay-intro-button"
+              type="button"
+              onClick={replayOpening}
+            >
+              Replay opening study <span aria-hidden="true">↺</span>
+            </button>
           </section>
-        ))}
-      </main>
+
+          {navigation.map(({ id, label, title }, index) => (
+            <section
+              className="anchor-section page-reveal"
+              id={id}
+              key={id}
+              data-page-section
+              aria-labelledby={`section-${id}`}
+            >
+              <p>0{index + 1} / {label}</p>
+              <h2 id={`section-${id}`} tabIndex={-1}>{title}</h2>
+              {id === 'person' && (
+                <figure className="person-study-card">
+                  <img
+                    src={portraitLineArtImg}
+                    alt="Minimalist continuous-line portrait illustration of Amirtha Varshini"
+                    loading="lazy"
+                  />
+                  <figcaption>Study 001 — Continuous line portrait</figcaption>
+                </figure>
+              )}
+            </section>
+          ))}
+        </main>
+      </div>
     </>
   )
 }
 
-function ThreeLineArt({ reducedMotion }) {
+function createGlowTexture(THREE) {
+  const size = 64
+  const texCanvas = document.createElement('canvas')
+  texCanvas.width = size
+  texCanvas.height = size
+  const ctx = texCanvas.getContext('2d')
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+  grad.addColorStop(0, 'rgba(255, 244, 230, 1)')
+  grad.addColorStop(0.28, 'rgba(218, 152, 112, 0.85)')
+  grad.addColorStop(0.65, 'rgba(195, 129, 96, 0.25)')
+  grad.addColorStop(1, 'rgba(195, 129, 96, 0)')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, size, size)
+  const texture = new THREE.CanvasTexture(texCanvas)
+  texture.needsUpdate = true
+  return texture
+}
+
+function ThreeLineArt({ reducedMotion, openingRef, anchorRef, svgRef }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return undefined
+    const openingEl = openingRef.current
+    const anchorEl = anchorRef.current
+    const svgEl = svgRef.current
+    if (!canvas || !openingEl || !anchorEl || !svgEl) return undefined
 
     let disposed = false
     let frameId
     let resizeObserver
     let renderer
+    let sceneRoot
     let drawing
+    let glowTexture
     let handlePointerMove
     const animationStart = performance.now()
 
@@ -99,7 +324,7 @@ function ThreeLineArt({ reducedMotion }) {
       if (disposed) return
 
       const scene = new THREE.Scene()
-      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50)
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60)
       camera.position.z = 12
 
       try {
@@ -109,23 +334,31 @@ function ThreeLineArt({ reducedMotion }) {
         return
       }
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
       renderer.setClearColor(0x000000, 0)
       renderer.outputColorSpace = THREE.SRGBColorSpace
       renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.1
-      scene.add(new THREE.AmbientLight(0xfff8ef, 1.35))
+      renderer.toneMappingExposure = 1.12
+      scene.add(new THREE.AmbientLight(0xfff8ef, 1.38))
 
-      const keyLight = new THREE.DirectionalLight(0xfff2e5, 2.8)
+      const keyLight = new THREE.DirectionalLight(0xfff2e5, 2.85)
       keyLight.position.set(-3, 4, 8)
       scene.add(keyLight)
 
-      const fillLight = new THREE.DirectionalLight(0xa8bbc8, 1.2)
+      const fillLight = new THREE.DirectionalLight(0xa8bbc8, 1.25)
       fillLight.position.set(4, -2, 6)
       scene.add(fillLight)
 
+      const shimmerLight = new THREE.PointLight(0xf6c5a3, 0, 14, 1.8)
+      shimmerLight.position.set(0, 0, 4)
+      scene.add(shimmerLight)
+
+      sceneRoot = new THREE.Group()
       drawing = new THREE.Group()
-      scene.add(drawing)
+      sceneRoot.add(drawing)
+      scene.add(sceneRoot)
+
+      const radialSegments = 8
 
       const createTubeGeometry = (points, segmentCount, radius) => {
         const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal')
@@ -170,101 +403,355 @@ function ThreeLineArt({ reducedMotion }) {
         return geometry
       }
 
-      const stage = canvas.parentElement
-      const paths = Array.from(
-        stage.querySelectorAll('.portrait-art .art-line'),
-      )
-      const radialSegments = 8
-      const lines = paths.map((path, index) => {
-        const length = path.getTotalLength()
-        const segmentCount = Math.max(100, Math.ceil(length / 2))
-        const points = []
+      glowTexture = createGlowTexture(THREE)
+      const svgNS = 'http://www.w3.org/2000/svg'
+      const samplePathEl = document.createElementNS(svgNS, 'path')
 
-        for (let pointIndex = 0; pointIndex <= segmentCount; pointIndex += 1) {
-          const point = path.getPointAtLength((length * pointIndex) / segmentCount)
-          const depthX = (point.x - 384) / 190
-          const depthY = (point.y - 380) / 250
-          const raisedCenter = Math.max(0, 1 - ((depthX ** 2 + depthY ** 2) / 2))
-          points.push(new THREE.Vector3(
-            (point.x - 384) / 100,
-            (384 - point.y) / 100,
-            0.02 + index * 0.012 + raisedCenter * 0.18,
-          ))
+      const sampleSvgPath = (d, count) => {
+        samplePathEl.setAttribute('d', d)
+        const len = samplePathEl.getTotalLength()
+        const pts = []
+        for (let i = 0; i <= count; i += 1) {
+          const p = samplePathEl.getPointAtLength((len * i) / count)
+          pts.push(p)
+        }
+        return { pts, len }
+      }
+
+      const toWorldPoint = (svgX, svgY, index, isLead = false, leadT = 1) => {
+        const depthX = (svgX - 384) / 195
+        const depthY = (svgY - 380) / 255
+        const raisedCenter = Math.max(0, 1 - (depthX ** 2 + depthY ** 2) / 2.2)
+        const baseZ = 0.02 + index * 0.011 + raisedCenter * 0.2
+        // Offscreen lead-ins sweep in slightly forward in Z before landing seamlessly on the portrait plane
+        const leadZ = isLead ? Math.sin(leadT * Math.PI) * 0.42 : 0
+        return new THREE.Vector3(
+          (svgX - 384) / 100,
+          (384 - svgY) / 100,
+          baseZ + leadZ,
+        )
+      }
+
+      const lines = PORTRAIT_STROKES.map((stroke, index) => {
+        const leadSamples = sampleSvgPath(stroke.leadD, 90)
+        const portraitSamples = sampleSvgPath(stroke.portraitD, Math.max(120, Math.ceil(stroke.portraitD.length / 6)))
+
+        const points = []
+        const leadCount = leadSamples.pts.length - 1
+        for (let i = 0; i < leadCount; i += 1) {
+          const p = leadSamples.pts[i]
+          points.push(toWorldPoint(p.x, p.y, index, true, i / leadCount))
+        }
+        const joinSegment = points.length
+        for (let i = 0; i < portraitSamples.pts.length; i += 1) {
+          const p = portraitSamples.pts[i]
+          points.push(toWorldPoint(p.x, p.y, index, false, 1))
         }
 
-        const shadowGeometry = createTubeGeometry(points, segmentCount, 0.032)
-        const geometry = createTubeGeometry(points, segmentCount, 0.02)
+        const segmentCount = points.length - 1
+        const joinRatio = joinSegment / segmentCount
+        const tubeRadius = stroke.radius || 0.02
+
+        const shadowGeometry = createTubeGeometry(points, segmentCount, tubeRadius * 1.55)
+        const geometry = createTubeGeometry(points, segmentCount, tubeRadius)
+
         const shadowMaterial = new THREE.MeshBasicMaterial({
           color: 0x71665d,
           transparent: true,
-          opacity: 0.22,
+          opacity: 0.2,
           depthWrite: false,
         })
         const shadow = new THREE.Mesh(shadowGeometry, shadowMaterial)
-        shadow.position.set(0.035, -0.035, -0.04)
+        shadow.position.set(0.036, -0.036, -0.045)
         drawing.add(shadow)
 
         const material = new THREE.MeshPhysicalMaterial({
-          color: 0x2a2826,
-          roughness: 0.2,
+          color: 0x262422,
+          roughness: 0.22,
           metalness: 0.06,
-          clearcoat: 0.7,
-          clearcoatRoughness: 0.12,
+          clearcoat: 0.72,
+          clearcoatRoughness: 0.14,
         })
         drawing.add(new THREE.Mesh(geometry, material))
+
+        // Glowing nib tip + soft halo sprite riding at the leading head of each drawing stroke
+        const nibSprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: glowTexture,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          }),
+        )
+        nibSprite.scale.set(0.28, 0.28, 1)
+        drawing.add(nibSprite)
+
+        const nibCore = new THREE.Mesh(
+          new THREE.SphereGeometry(0.032, 10, 10),
+          new THREE.MeshBasicMaterial({
+            color: 0xe6a87c,
+            transparent: true,
+            opacity: 0,
+          }),
+        )
+        drawing.add(nibCore)
+
+        // Junction burst ring when stroke locks into the portrait
+        const burstRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.03, 0.055, 24),
+          new THREE.MeshBasicMaterial({
+            color: 0xc9865f,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          }),
+        )
+        burstRing.position.copy(points[points.length - 1])
+        drawing.add(burstRing)
+
         return {
           geometry,
           shadowGeometry,
+          points,
           segmentCount,
-          delay: Number.parseFloat(path.dataset.drawDelay || '0'),
-          duration: Number.parseFloat(path.dataset.drawDuration || '1.6'),
+          joinSegment,
+          joinRatio,
+          delay: stroke.delay,
+          duration: stroke.duration,
+          nibSprite,
+          nibCore,
+          burstRing,
+          joinedAt: null,
         }
       })
 
-      const resize = () => {
-        const rect = canvas.getBoundingClientRect()
-        if (!rect.width || !rect.height) return
-        const aspect = rect.width / rect.height
-        camera.aspect = aspect
-        camera.updateProjectionMatrix()
-        renderer.setSize(rect.width, rect.height, false)
+      // Pooled particle motes shed by active drawing heads
+      const MAX_MOTES = 180
+      const motePositions = new Float32Array(MAX_MOTES * 3)
+      for (let i = 0; i < MAX_MOTES; i += 1) {
+        motePositions[i * 3 + 2] = -999
+      }
+      const moteColors = new Float32Array(MAX_MOTES * 3)
+      const moteData = Array.from({ length: MAX_MOTES }, () => ({
+        x: 0,
+        y: 0,
+        z: -999,
+        vx: 0,
+        vy: 0,
+        life: 0,
+        maxLife: 0.6,
+      }))
+      let moteCursor = 0
+
+      const moteGeometry = new THREE.BufferGeometry()
+      moteGeometry.setAttribute('position', new THREE.BufferAttribute(motePositions, 3))
+      moteGeometry.setAttribute('color', new THREE.BufferAttribute(moteColors, 3))
+      const moteMaterial = new THREE.PointsMaterial({
+        map: glowTexture,
+        size: 0.14,
+        transparent: true,
+        opacity: 0.72,
+        vertexColors: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true,
+      })
+      const motes = new THREE.Points(moteGeometry, moteMaterial)
+      drawing.add(motes)
+
+      const spawnMote = (pos) => {
+        const m = moteData[moteCursor]
+        moteCursor = (moteCursor + 1) % MAX_MOTES
+        m.x = pos.x + (Math.random() - 0.5) * 0.04
+        m.y = pos.y + (Math.random() - 0.5) * 0.04
+        m.z = pos.z + 0.02
+        m.vx = (Math.random() - 0.5) * 0.24
+        m.vy = (Math.random() - 0.35) * 0.24
+        m.life = 0.001
+        m.maxLife = 0.42 + Math.random() * 0.28
       }
 
-      resizeObserver = new ResizeObserver(resize)
-      resizeObserver.observe(canvas)
-      resize()
+      const syncViewportPlacement = () => {
+        const openingRect = openingEl.getBoundingClientRect()
+        const anchorRect = anchorEl.getBoundingClientRect()
+        if (!openingRect.width || !openingRect.height || !anchorRect.width) return
 
-      stage.classList.add('has-webgl')
+        const aspect = openingRect.width / openingRect.height
+        camera.aspect = aspect
+        camera.updateProjectionMatrix()
+        renderer.setSize(openingRect.width, openingRect.height, false)
+
+        const vFovRad = THREE.MathUtils.degToRad(camera.fov)
+        const visibleH = 2 * Math.tan(vFovRad / 2) * camera.position.z
+        const visibleW = visibleH * aspect
+
+        const anchorCenterX = anchorRect.left - openingRect.left + anchorRect.width / 2
+        const anchorCenterY = anchorRect.top - openingRect.top + anchorRect.height / 2
+
+        const targetWorldWidth = (anchorRect.width / openingRect.width) * visibleW
+        const scale = targetWorldWidth / 7.68
+
+        sceneRoot.position.x = (anchorCenterX / openingRect.width - 0.5) * visibleW
+        sceneRoot.position.y = (0.5 - anchorCenterY / openingRect.height) * visibleH
+        sceneRoot.scale.setScalar(scale)
+      }
+
+      resizeObserver = new ResizeObserver(syncViewportPlacement)
+      resizeObserver.observe(openingEl)
+      resizeObserver.observe(anchorEl)
+      syncViewportPlacement()
+
+      openingEl.classList.add('has-webgl')
       const pointer = { x: 0, y: 0 }
       handlePointerMove = (event) => {
-        const rect = stage.getBoundingClientRect()
+        const rect = openingEl.getBoundingClientRect()
         pointer.x = (event.clientX - rect.left) / rect.width - 0.5
         pointer.y = (event.clientY - rect.top) / rect.height - 0.5
       }
-      stage.addEventListener('pointermove', handlePointerMove)
+      openingEl.addEventListener('pointermove', handlePointerMove)
 
-      const render = (time = 0) => {
-        lines.forEach(({ geometry, shadowGeometry, segmentCount, delay, duration }) => {
-          const elapsedSeconds = reducedMotion
-            ? 10
-            : (performance.now() - animationStart) / 1000
-          const progress = Math.min(
-            Math.max((elapsedSeconds - delay) / duration, 0),
-            1,
-          )
-          const drawnTriangles = Math.floor(segmentCount * progress) * radialSegments * 6
-          geometry.setDrawRange(0, drawnTriangles)
-          shadowGeometry.setDrawRange(0, drawnTriangles)
+      let prevNow = performance.now()
+      let allJoinedAt = null
+
+      const render = (now = performance.now()) => {
+        const dt = Math.min((now - prevNow) / 1000, 0.05)
+        prevNow = now
+        const elapsedSeconds = reducedMotion
+          ? 20
+          : (now - animationStart) / 1000
+
+        let activeCount = 0
+        let allDone = true
+
+        lines.forEach((line) => {
+          const {
+            geometry,
+            shadowGeometry,
+            points,
+            segmentCount,
+            joinSegment,
+            delay,
+            duration,
+            nibSprite,
+            nibCore,
+            burstRing,
+          } = line
+
+          const rawT = clamp01((elapsedSeconds - delay) / duration)
+          if (rawT < 1) allDone = false
+
+          const headT = easeInOutQuint(rawT)
+          // Retract offscreen entry tail smoothly so only the pure portrait remains
+          const tailRaw = clamp01((rawT - 0.24) / 0.72)
+          const tailT = easeOutCubic(tailRaw)
+
+          const headSeg = reducedMotion
+            ? segmentCount
+            : Math.min(segmentCount, Math.floor(segmentCount * headT))
+          const tailSeg = reducedMotion
+            ? joinSegment
+            : Math.min(headSeg, Math.floor(joinSegment * tailT))
+
+          const startTri = tailSeg * radialSegments * 6
+          const triCount = Math.max(0, (headSeg - tailSeg) * radialSegments * 6)
+          geometry.setDrawRange(startTri, triCount)
+          shadowGeometry.setDrawRange(startTri, triCount)
+
+          if (!reducedMotion && rawT > 0 && rawT < 1) {
+            activeCount += 1
+            const tipPos = points[headSeg]
+            nibSprite.position.copy(tipPos)
+            nibCore.position.copy(tipPos)
+            const pulse = 0.85 + Math.sin(elapsedSeconds * 18 + delay) * 0.2
+            nibSprite.material.opacity = 0.88 * pulse
+            nibCore.material.opacity = 0.95
+            nibSprite.scale.setScalar(0.32 * pulse)
+
+            if (Math.random() < 0.55) {
+              spawnMote(tipPos)
+            }
+          } else {
+            nibSprite.material.opacity = 0
+            nibCore.material.opacity = 0
+          }
+
+          if (!reducedMotion && rawT >= 1) {
+            if (line.joinedAt === null) {
+              line.joinedAt = elapsedSeconds
+            }
+            const sinceJoin = elapsedSeconds - line.joinedAt
+            if (sinceJoin < 0.55) {
+              const p = sinceJoin / 0.55
+              const ringScale = 1 + easeOutCubic(p) * 5.2
+              burstRing.scale.setScalar(ringScale)
+              burstRing.material.opacity = (1 - p) * 0.55
+            } else {
+              burstRing.material.opacity = 0
+            }
+          }
         })
 
+        // Update drifting dust motes
+        for (let i = 0; i < MAX_MOTES; i += 1) {
+          const m = moteData[i]
+          if (m.life > 0) {
+            m.life += dt
+            if (m.life >= m.maxLife) {
+              m.life = 0
+              motePositions[i * 3 + 2] = -999
+              moteColors[i * 3] = 0
+              moteColors[i * 3 + 1] = 0
+              moteColors[i * 3 + 2] = 0
+            } else {
+              m.x += m.vx * dt
+              m.y += m.vy * dt
+              m.vx *= 0.96
+              m.vy *= 0.96
+              motePositions[i * 3] = m.x
+              motePositions[i * 3 + 1] = m.y
+              motePositions[i * 3 + 2] = m.z
+              const fade = 1 - m.life / m.maxLife
+              moteColors[i * 3] = 0.85 * fade
+              moteColors[i * 3 + 1] = 0.6 * fade
+              moteColors[i * 3 + 2] = 0.44 * fade
+            }
+          } else {
+            motePositions[i * 3 + 2] = -999
+          }
+        }
+        moteGeometry.attributes.position.needsUpdate = true
+        moteGeometry.attributes.color.needsUpdate = true
+        moteMaterial.opacity = activeCount > 0 ? 0.72 : Math.max(0, moteMaterial.opacity - dt * 1.4)
+
+        // Subtle completion light sweep across the clearcoated portrait tubes
+        if (!reducedMotion && allDone) {
+          if (allJoinedAt === null) allJoinedAt = elapsedSeconds
+          const sinceAll = elapsedSeconds - allJoinedAt
+          if (sinceAll < 1.35) {
+            const sweepT = sinceAll / 1.35
+            shimmerLight.position.set(-4 + sweepT * 8, 2 - sweepT * 3, 4.5)
+            shimmerLight.intensity = Math.sin(sweepT * Math.PI) * 3.4
+          } else {
+            shimmerLight.intensity = 0
+          }
+        }
+
         if (!reducedMotion) {
-          drawing.rotation.y += (pointer.x * 0.11 - drawing.rotation.y) * 0.035
-          drawing.rotation.x += (-pointer.y * 0.09 - drawing.rotation.x) * 0.035
-          drawing.position.y = Math.sin(time * 0.00035) * 0.012
+          // Gentle alive breath + smooth pointer parallax
+          const settleScale = allDone
+            ? 1 + Math.sin(elapsedSeconds * 1.4) * 0.005
+            : 1
+          drawing.scale.setScalar(settleScale)
+          drawing.rotation.y += (pointer.x * 0.14 - drawing.rotation.y) * 0.04
+          drawing.rotation.x += (-pointer.y * 0.11 - drawing.rotation.x) * 0.04
+          drawing.position.y = Math.sin(now * 0.0012) * 0.025
           frameId = window.requestAnimationFrame(render)
         }
         renderer.render(scene, camera)
       }
+
       render()
     }).catch((error) => {
       console.error('The 3D portrait connections could not be loaded.', error)
@@ -275,105 +762,115 @@ function ThreeLineArt({ reducedMotion }) {
       if (frameId) window.cancelAnimationFrame(frameId)
       resizeObserver?.disconnect()
       if (handlePointerMove) {
-        canvas.parentElement.removeEventListener('pointermove', handlePointerMove)
+        openingEl.removeEventListener('pointermove', handlePointerMove)
       }
-      canvas.parentElement?.classList.remove('has-webgl')
+      openingEl.classList.remove('has-webgl')
+      glowTexture?.dispose()
       drawing?.traverse((object) => {
         if (object.geometry) object.geometry.dispose()
         if (object.material) object.material.dispose()
       })
       renderer?.dispose()
     }
-  }, [reducedMotion])
+  }, [reducedMotion, openingRef, anchorRef, svgRef])
 
-  return <canvas ref={canvasRef} className="three-portrait" aria-hidden="true" />
+  return <canvas ref={canvasRef} className="three-portrait-full" aria-hidden="true" />
 }
 
-function OpeningSequence({ onEnter }) {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function KineticNameReveal({ text, surname, baseDelay = 3.22 }) {
+  const words = text.split(' ')
+  let charCursor = 0
 
   return (
-    <section className="opening" aria-label="HER, IN PROGRESS opening">
+    <p className="name-reveal" aria-label={`${text} ${surname}`}>
+      <span className="name-sweep-sheen" aria-hidden="true" />
+      <span className="name-words" aria-hidden="true">
+        {words.map((word, wordIdx) => (
+          <span className="name-word" key={word}>
+            {Array.from(word).map((char) => {
+              const delay = baseDelay + charCursor * 0.028
+              charCursor += 1
+              return (
+                <span className="name-char-mask" key={`${word}-${charCursor}`}>
+                  <span
+                    className="name-char"
+                    style={{ '--char-delay': `${delay.toFixed(3)}s` }}
+                  >
+                    {char}
+                  </span>
+                </span>
+              )
+            })}
+            {wordIdx < words.length - 1 && (
+              <span className="name-space" aria-hidden="true">&nbsp;</span>
+            )}
+          </span>
+        ))}
+      </span>
+      <span
+        className="name-surname-stamp"
+        aria-hidden="true"
+        style={{ '--stamp-delay': `${(baseDelay + charCursor * 0.028 + 0.14).toFixed(3)}s` }}
+      >
+        {surname}
+      </span>
+    </p>
+  )
+}
+
+function OpeningSequence({ isExiting, onEnter }) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const openingRef = useRef(null)
+  const anchorRef = useRef(null)
+  const svgRef = useRef(null)
+
+  return (
+    <section
+      ref={openingRef}
+      className={`opening${isExiting ? ' is-exiting' : ''}`}
+      aria-label="HER, IN PROGRESS opening"
+    >
       <div className="opening-grain" aria-hidden="true" />
+      <div className="opening-aura" aria-hidden="true" />
+
+      <ThreeLineArt
+        reducedMotion={reducedMotion}
+        openingRef={openingRef}
+        anchorRef={anchorRef}
+        svgRef={svgRef}
+      />
+
       <button className="skip-button" type="button" onClick={onEnter} autoFocus>
         Skip <span aria-hidden="true">ESC</span>
       </button>
 
       <div className="portrait-stage">
-        <ThreeLineArt reducedMotion={reducedMotion} />
-        <svg
-          className="portrait-art"
-          viewBox="0 0 768 768"
-          role="presentation"
-          aria-hidden="true"
-        >
-          <g className="art-lines">
-            <path
-              className="art-line face-outline"
-              data-draw-delay="0.25"
-              data-draw-duration="2.5"
-              pathLength="1"
-              style={{ '--draw-delay': '0.25s', '--draw-duration': '2.5s' }}
-              d="M199 302C192 332 197 371 212 408C230 455 258 501 295 541C328 575 365 604 400 615C437 626 471 612 495 586C519 560 531 523 528 486C526 449 513 418 499 394"
-            />
-            <path
-              className="art-line brow-loop"
-              data-draw-delay="0.45"
-              data-draw-duration="1.55"
-              pathLength="1"
-              style={{ '--draw-delay': '0.45s', '--draw-duration': '1.55s' }}
-              d="M211 272C225 247 257 232 288 232C318 232 341 249 350 276C356 294 353 316 342 329C333 340 318 341 306 334C291 326 278 326 262 331C242 337 222 328 211 317C204 309 205 299 211 292"
-            />
-            <path
-              className="art-line"
-              data-draw-delay="0.8"
-              data-draw-duration="1.15"
-              pathLength="1"
-              style={{ '--draw-delay': '0.8s', '--draw-duration': '1.15s' }}
-              d="M200 302C216 286 234 281 253 286C270 290 282 300 301 301C319 302 334 292 348 292"
-            />
-            <path
-              className="art-line right-loop"
-              data-draw-delay="0.7"
-              data-draw-duration="1.8"
-              pathLength="1"
-              style={{ '--draw-delay': '0.7s', '--draw-duration': '1.8s' }}
-              d="M421 169C405 151 412 139 430 143C461 149 493 193 510 241C526 284 527 326 500 362C480 347 462 319 447 288C430 253 418 215 416 188C415 178 417 172 421 169Z"
-            />
-            <path
-              className="art-line"
-              data-draw-delay="1.5"
-              data-draw-duration="1.1"
-              pathLength="1"
-              style={{ '--draw-delay': '1.5s', '--draw-duration': '1.1s' }}
-              d="M500 362C512 358 520 346 531 350C543 355 539 370 529 379C520 387 509 386 503 379C497 372 500 365 507 362C514 359 520 365 518 371C513 384 510 400 510 418C511 444 514 468 509 489"
-            />
-            <path
-              className="art-line"
-              data-draw-delay="2"
-              data-draw-duration="1.15"
-              pathLength="1"
-              style={{ '--draw-delay': '2s', '--draw-duration': '1.15s' }}
-              d="M351 428C342 422 343 412 351 407C361 400 372 407 377 417C383 430 393 438 401 431C410 424 407 411 399 408C390 404 382 411 382 422C381 438 395 450 415 463"
-            />
-            <path
-              className="art-line"
-              data-draw-delay="2.45"
-              data-draw-duration="1.25"
-              pathLength="1"
-              style={{ '--draw-delay': '2.45s', '--draw-duration': '1.25s' }}
-              d="M323 494C340 487 355 469 371 469C386 469 393 487 406 487C419 487 431 472 443 475C452 478 445 486 438 491C420 502 402 507 383 503C359 499 340 502 323 494Z"
-            />
-            <path
-              className="art-line"
-              data-draw-delay="2.8"
-              data-draw-duration="0.95"
-              pathLength="1"
-              style={{ '--draw-delay': '2.8s', '--draw-duration': '0.95s' }}
-              d="M326 495C342 501 357 488 373 489C390 490 400 499 416 494C428 491 438 486 443 482M326 500C345 512 373 535 402 534C427 533 444 510 448 489"
-            />
-          </g>
-        </svg>
+        <div ref={anchorRef} className="portrait-stage-anchor">
+          <svg
+            ref={svgRef}
+            className="portrait-art"
+            viewBox="0 0 768 768"
+            role="presentation"
+            aria-hidden="true"
+          >
+            <g className="art-lines">
+              {PORTRAIT_STROKES.map((stroke) => (
+                <path
+                  key={stroke.id}
+                  className="art-line"
+                  data-draw-delay={stroke.delay}
+                  data-draw-duration={stroke.duration}
+                  pathLength="1"
+                  style={{
+                    '--draw-delay': `${stroke.delay}s`,
+                    '--draw-duration': `${stroke.duration}s`,
+                  }}
+                  d={stroke.portraitD}
+                />
+              ))}
+            </g>
+          </svg>
+        </div>
       </div>
 
       <div className="opening-copy">
@@ -381,7 +878,8 @@ function OpeningSequence({ onEnter }) {
           <span>Identity study</span>
           <span>001 / ongoing</span>
         </p>
-        <p className="name-reveal">AMIRTHA VARSHINI <span>N J</span></p>
+        <div className="opening-rule-bridge" aria-hidden="true" />
+        <KineticNameReveal text="AMIRTHA VARSHINI" surname="N J" baseDelay={3.18} />
         <h1>
           <span>HER,</span>
           <span>IN PROGRESS.</span>

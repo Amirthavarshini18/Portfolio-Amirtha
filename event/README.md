@@ -113,6 +113,8 @@ Development is divided into independent phases. Each phase should be completed a
 
 # Phase 2 — Application Shell and Navigation
 
+**Status:** Implemented with responsive navigation and scroll-aware section feedback
+
 **Goal:** Provide a polished, consistent experience across every section.
 
 ## Tasks
@@ -137,8 +139,9 @@ Development is divided into independent phases. Each phase should be completed a
 ## Validation
 
 - Every navigation link reaches a real section.
-- The active section is understandable on desktop and mobile.
-- Tab navigation and focus states work correctly.
+- The active section and reading progress are understandable on desktop and mobile.
+- The mobile menu supports keyboard toggling, Escape-to-close and focus handoff.
+- Tab navigation and visible focus states work correctly.
 - Layout does not overflow at common mobile, tablet and desktop sizes.
 
 ---
