@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
-import portraitLineArtImg from './assets/portrait-line-art.jpg'
 import { PORTRAIT_STROKES } from './portraitStrokes'
+import {
+  BeyondSection,
+  ContactSection,
+  MindSection,
+  ProjectsSection,
+  UniverseSection,
+} from './PortfolioSections'
 
 const navigation = [
   { id: 'person', label: 'The Person', shortLabel: 'Person', title: 'The Person Behind the Pixels' },
@@ -10,6 +16,33 @@ const navigation = [
   { id: 'beyond', label: 'Beyond', shortLabel: 'Beyond', title: 'Beyond the Screen' },
   { id: 'universe', label: 'Universe', shortLabel: 'Universe', title: 'My Little Universe' },
   { id: 'connect', label: 'Connect', shortLabel: 'Connect', title: "Let's Connect" },
+]
+
+const personalityTraits = [
+  {
+    id: 'curious',
+    number: '01',
+    label: 'curious',
+    detail: 'I like following the why beneath a question. Learning something new often becomes the beginning of my next idea.',
+  },
+  {
+    id: 'creator',
+    number: '02',
+    label: 'creator',
+    detail: 'I learn by making: mixing imagination with technology, then shaping the details until an idea feels real.',
+  },
+  {
+    id: 'leader',
+    number: '03',
+    label: 'leader',
+    detail: 'People bring out my best. I value listening, connecting perspectives and helping a shared idea move forward.',
+  },
+  {
+    id: 'dreamer',
+    number: '04',
+    label: 'dreamer',
+    detail: 'I keep ambitious goals close and make them feel possible by turning them into the next small, concrete step.',
+  },
 ]
 
 const EXIT_TRANSITION_MS = 750
@@ -29,8 +62,14 @@ function App() {
   const [activeSection, setActiveSection] = useState('top')
   const [scrollProgress, setScrollProgress] = useState(0)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+  const [discoveredItems, setDiscoveredItems] = useState([])
+  const [keyboardNoteOpen, setKeyboardNoteOpen] = useState(false)
   const exitTimerRef = useRef(undefined)
   const navToggleRef = useRef(null)
+
+  const recordDiscovery = useCallback((item) => {
+    setDiscoveredItems((items) => items.includes(item) ? items : [...items, item])
+  }, [])
 
   const beginEnter = useCallback(() => {
     setIsExiting((alreadyExiting) => {
@@ -152,6 +191,24 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isMobileNavOpen])
 
+  useEffect(() => {
+    if (isOpening) return undefined
+    const handleKeyDown = (event) => {
+      const isQuestionMark = event.key === '?' || (event.shiftKey && event.key === '/')
+      if (!isQuestionMark || event.altKey || event.ctrlKey || event.metaKey) return
+      const target = event.target
+      if (
+        target instanceof HTMLElement
+        && (target.isContentEditable || target.matches('input, textarea, select'))
+      ) return
+      event.preventDefault()
+      setKeyboardNoteOpen(true)
+      recordDiscovery('keyboard-note')
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpening, recordDiscovery])
+
   const activeLocation = navigation.find(({ id }) => id === activeSection)
 
   return (
@@ -256,7 +313,7 @@ function App() {
 
           {navigation.map(({ id, label, title }, index) => (
             <section
-              className="anchor-section page-reveal"
+              className={`anchor-section page-reveal${id === 'person' ? ' anchor-section-person' : ''}`}
               id={id}
               key={id}
               data-page-section
@@ -265,20 +322,137 @@ function App() {
               <p>0{index + 1} / {label}</p>
               <h2 id={`section-${id}`} tabIndex={-1}>{title}</h2>
               {id === 'person' && (
-                <figure className="person-study-card">
-                  <img
-                    src={portraitLineArtImg}
-                    alt="Minimalist continuous-line portrait illustration of Amirtha Varshini"
-                    loading="lazy"
-                  />
-                  <figcaption>Study 001 — Continuous line portrait</figcaption>
-                </figure>
+                <PersonStory onDiscover={recordDiscovery} />
+              )}
+              {id === 'mind' && (
+                <MindSection onDiscover={recordDiscovery} />
+              )}
+              {id === 'work' && (
+                <ProjectsSection onDiscover={recordDiscovery} />
+              )}
+              {id === 'beyond' && (
+                <BeyondSection onDiscover={recordDiscovery} />
+              )}
+              {id === 'universe' && (
+                <UniverseSection onDiscover={recordDiscovery} />
+              )}
+              {id === 'connect' && (
+                <ContactSection
+                  navigation={navigation}
+                  discoveredCount={discoveredItems.length}
+                  keyboardNoteOpen={keyboardNoteOpen}
+                  onDiscover={recordDiscovery}
+                  onOpenKeyboardNote={() => {
+                    setKeyboardNoteOpen(true)
+                    recordDiscovery('keyboard-note')
+                  }}
+                  onCloseKeyboardNote={() => setKeyboardNoteOpen(false)}
+                />
               )}
             </section>
           ))}
         </main>
       </div>
     </>
+  )
+}
+
+function PersonStory({ onDiscover }) {
+  const [activeTraitId, setActiveTraitId] = useState('curious')
+  const activeTrait = personalityTraits.find(({ id }) => id === activeTraitId)
+
+  const selectTrait = (id) => setActiveTraitId(id)
+
+  return (
+    <div className="person-story-layout">
+      <div className="person-story-copy">
+        <p className="person-story-kicker">A little about me</p>
+        <p className="person-story-lede">
+          I’m Amirtha—outgoing by nature, curious by instinct, and happiest when
+          a good conversation turns into an idea we can bring to life.
+        </p>
+        <p className="person-story-body">
+          People and technology inspire me in different ways: one opens up new
+          perspectives, the other gives ideas room to grow. I love creating,
+          learning alongside others, and working steadily toward ambitious
+          things I haven’t figured out yet.
+        </p>
+
+        <div className="personality-explorer">
+          <p className="personality-prompt" id="personality-prompt">
+            Pick a word to learn a little more
+          </p>
+          <div className="personality-words" role="group" aria-labelledby="personality-prompt">
+            {personalityTraits.map(({ id, number, label }) => (
+              <button
+                className={`personality-word${activeTraitId === id ? ' is-active' : ''}`}
+                type="button"
+                key={id}
+                aria-pressed={activeTraitId === id}
+                aria-controls="personality-detail"
+                onMouseEnter={() => selectTrait(id)}
+                onFocus={() => selectTrait(id)}
+                onClick={() => {
+                  selectTrait(id)
+                  onDiscover(`trait-${id}`)
+                }}
+              >
+                <span aria-hidden="true">{number}</span>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="personality-detail"
+            id="personality-detail"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <span>{activeTrait.number} / {activeTrait.label}</span>
+            <p>{activeTrait.detail}</p>
+          </div>
+        </div>
+      </div>
+
+      <figure className="person-portrait-card">
+        <div className="person-portrait-frame">
+          <span className="portrait-annotation portrait-annotation-top" aria-hidden="true">
+            PERSON / 001
+          </span>
+          <svg
+            className="person-portrait-art"
+            viewBox="130 95 510 570"
+            role="img"
+            aria-labelledby="person-portrait-title person-portrait-description"
+          >
+            <title id="person-portrait-title">Continuous-line portrait study</title>
+            <desc id="person-portrait-description">
+              An asymmetrical face drawn from connected dark lines, echoed from the opening portrait.
+            </desc>
+            <g>
+              {PORTRAIT_STROKES.map((stroke, index) => (
+                <path
+                  className="person-portrait-stroke"
+                  d={stroke.portraitD}
+                  key={stroke.id}
+                  pathLength="1"
+                  style={{ '--stroke-delay': `${0.12 + index * 0.09}s` }}
+                />
+              ))}
+            </g>
+          </svg>
+          <span className="portrait-annotation portrait-annotation-side" aria-hidden="true">
+            HUMAN<br />IN PROGRESS
+          </span>
+          <span className="portrait-coordinate" aria-hidden="true">768 PX / VECTOR STUDY</span>
+        </div>
+        <figcaption className="person-portrait-caption">
+          <span>ONE LINE / MANY DIRECTIONS</span>
+          <span>STUDY 001 — AMIRTHA VARSHINI N J</span>
+        </figcaption>
+      </figure>
+    </div>
   )
 }
 
