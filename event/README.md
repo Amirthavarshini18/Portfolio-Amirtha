@@ -17,7 +17,7 @@ The website should feel like a creative research journal, digital art studio and
 
 ### Core Experience
 
-- A cinematic portrait made from connected technical lines
+- A cinematic line-art face drawn stroke by stroke
 - Editorial and handwritten typography paired with scientific annotations
 - Organic, paper-like and grid-based visual layers
 - Scroll-driven storytelling
@@ -74,15 +74,17 @@ Development is divided into independent phases. Each phase should be completed a
 
 # Phase 1 — Opening Experience
 
+**Status:** Reworked as an animated line-art portrait
+
 **Goal:** Create the portfolio's signature “face formed by technology” moment.
 
 ## Tasks
 
 - Build a full-screen opening composition with warm ivory, lavender and blush atmospherics.
-- Illustrate a feminine, graceful face as an SVG line artwork.
-- Animate fine circuits, branches and nodes using SVG path drawing.
-- Gradually illuminate the face and add a restrained colour wash.
-- Keep key technical lines visible in the completed portrait.
+- Trace the supplied asymmetric line-art face as animated SVG paths; do not display it as an image or use a portrait photo.
+- Reveal the brow, face contour, nose and lips stroke by stroke in sequence.
+- Use Three.js to render synchronized, lit tube geometry with shallow relief and a graceful SVG fallback.
+- Reveal “AMIRTHA VARSHINI N J” on one line after the face has formed.
 - Add:
   - “HER, IN PROGRESS.”
   - “Part human. Part curiosity. Always becoming.”
@@ -94,9 +96,9 @@ Development is divided into independent phases. Each phase should be completed a
 ## Deliverables
 
 - Reusable `OpeningSequence` component
-- Reusable technical-line portrait SVG
+- Reference-traced technical-line portrait SVG and Three.js tube meshes
 - Timed animation with skip and reduced-motion states
-- Responsive portrait positioning
+- Responsive portrait and single-line name positioning
 
 ## Validation
 
@@ -104,6 +106,7 @@ Development is divided into independent phases. Each phase should be completed a
 - Skip closes the opening immediately.
 - Reduced-motion mode skips all unnecessary animation.
 - The title and controls remain keyboard accessible.
+- The full name remains on one line without viewport overflow.
 - No opening state can prevent the rest of the site from loading.
 
 ---
