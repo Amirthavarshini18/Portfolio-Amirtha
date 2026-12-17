@@ -57,6 +57,336 @@ function createGlowTexture(THREE) {
   return texture
 }
 
+function createPortalTexture(THREE) {
+  const size = 512
+  const textureCanvas = document.createElement('canvas')
+  textureCanvas.width = size
+  textureCanvas.height = size
+  const context = textureCanvas.getContext('2d')
+  const gradient = context.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size / 2)
+  gradient.addColorStop(0, 'rgba(255, 250, 243, 0.9)')
+  gradient.addColorStop(0.28, 'rgba(219, 205, 224, 0.72)')
+  gradient.addColorStop(0.52, 'rgba(231, 190, 191, 0.48)')
+  gradient.addColorStop(0.76, 'rgba(178, 200, 211, 0.34)')
+  gradient.addColorStop(1, 'rgba(255, 250, 243, 0)')
+  context.fillStyle = gradient
+  context.fillRect(0, 0, size, size)
+
+  context.save()
+  context.translate(size / 2, size / 2)
+  for (let index = 0; index < 7; index += 1) {
+    context.beginPath()
+    context.ellipse(0, 0, 78 + index * 25, 112 + index * 22, index * 0.12, 0, Math.PI * 2)
+    context.strokeStyle = `rgba(255, 250, 243, ${0.22 - index * 0.018})`
+    context.lineWidth = index % 2 === 0 ? 1.4 : 0.8
+    context.stroke()
+  }
+  context.restore()
+
+  const texture = new THREE.CanvasTexture(textureCanvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.needsUpdate = true
+  return texture
+}
+
+function DimensionalPortal({ isTransforming, fastExit, reducedMotion }) {
+  const canvasRef = useRef(null)
+  const [webglUnavailable, setWebglUnavailable] = useState(false)
+
+  useEffect(() => {
+    if (!isTransforming || reducedMotion) return undefined
+
+    const canvas = canvasRef.current
+    let disposed = false
+    let frameId
+    let renderer
+    let scene
+    let resizeListener
+
+    const disposeScene = () => {
+      if (frameId) window.cancelAnimationFrame(frameId)
+      if (resizeListener) window.removeEventListener('resize', resizeListener)
+      scene?.traverse((object) => {
+        object.geometry?.dispose()
+        if (Array.isArray(object.material)) {
+          object.material.forEach((material) => {
+            material.map?.dispose()
+            material.dispose()
+          })
+        } else if (object.material) {
+          object.material.map?.dispose()
+          object.material.dispose()
+        }
+      })
+      renderer?.dispose()
+    }
+
+    import('three').then((THREE) => {
+      if (disposed) return
+
+      scene = new THREE.Scene()
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80)
+      camera.position.set(0, 0, 8.8)
+
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: 'low-power',
+        })
+      } catch (error) {
+        console.error('The dimensional portal could not initialize WebGL.', error)
+        setWebglUnavailable(true)
+        return
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+      renderer.setClearColor(0x000000, 0)
+      renderer.outputColorSpace = THREE.SRGBColorSpace
+      renderer.toneMapping = THREE.ACESFilmicToneMapping
+      renderer.toneMappingExposure = 1.18
+
+      scene.add(new THREE.AmbientLight(0xfff8ef, 1.55))
+      const pearlLight = new THREE.PointLight(0xfff2e5, 28, 18)
+      pearlLight.position.set(-3.2, 3.4, 5)
+      scene.add(pearlLight)
+      const blueLight = new THREE.PointLight(0xa8bbc8, 24, 18)
+      blueLight.position.set(3.2, -2.6, 2.5)
+      scene.add(blueLight)
+      const blushLight = new THREE.PointLight(0xe5b7b4, 18, 14)
+      blushLight.position.set(0.2, 3.8, -2)
+      scene.add(blushLight)
+
+      const portal = new THREE.Group()
+      const ringAssembly = new THREE.Group()
+      portal.add(ringAssembly)
+      scene.add(portal)
+
+      const portalTexture = createPortalTexture(THREE)
+      const portalSurface = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.6, 4.6),
+        new THREE.MeshBasicMaterial({
+          map: portalTexture,
+          transparent: true,
+          opacity: 0.88,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        }),
+      )
+      portalSurface.position.z = -0.42
+      ringAssembly.add(portalSurface)
+
+      const palette = [0x9b87a4, 0xe2aaa7, 0xa8bbc8, 0xa8b29d, 0xf2e5d1]
+      const ringSpecs = [
+        { radius: 2.18, tube: 0.075, color: 0x9b87a4, opacity: 0.74, z: 0.05 },
+        { radius: 1.92, tube: 0.045, color: 0xe2aaa7, opacity: 0.86, z: 0.2 },
+        { radius: 1.64, tube: 0.026, color: 0xa8bbc8, opacity: 0.9, z: 0.34 },
+        { radius: 1.34, tube: 0.018, color: 0xa8b29d, opacity: 0.82, z: 0.47 },
+      ]
+
+      ringSpecs.forEach((spec, index) => {
+        const material = new THREE.MeshPhysicalMaterial({
+          color: spec.color,
+          roughness: 0.2,
+          metalness: 0.08,
+          clearcoat: 1,
+          clearcoatRoughness: 0.14,
+          iridescence: 0.58,
+          iridescenceIOR: 1.25,
+          iridescenceThicknessMinimum: 120,
+          iridescenceThicknessMaximum: 420,
+          transmission: 0.22,
+          transparent: true,
+          opacity: spec.opacity,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(spec.radius, spec.tube, 12, 112),
+          material,
+        )
+        ring.position.z = spec.z
+        ring.rotation.set(index * 0.17, index * -0.12, index * 0.2)
+        ring.userData.rotationRate = (index % 2 === 0 ? 1 : -1) * (0.12 + index * 0.035)
+        ringAssembly.add(ring)
+      })
+
+      for (let index = 0; index < 3; index += 1) {
+        const points = []
+        const tilt = index * 0.42
+        for (let pointIndex = 0; pointIndex <= 80; pointIndex += 1) {
+          const angle = (pointIndex / 80) * Math.PI * 2
+          const x = Math.cos(angle) * (2.38 + index * 0.2)
+          const y = Math.sin(angle) * (1.72 + index * 0.18)
+          points.push(new THREE.Vector3(
+            x,
+            y * Math.cos(tilt),
+            Math.sin(angle * 2 + tilt) * 0.44 + index * 0.12,
+          ))
+        }
+        const curve = new THREE.CatmullRomCurve3(points, true, 'centripetal')
+        const ribbon = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 160, 0.012, 5, true),
+          new THREE.MeshPhysicalMaterial({
+            color: palette[index + 1],
+            roughness: 0.24,
+            metalness: 0.08,
+            clearcoat: 1,
+            iridescence: 0.5,
+            iridescenceIOR: 1.25,
+            iridescenceThicknessMinimum: 120,
+            iridescenceThicknessMaximum: 440,
+            transparent: true,
+            opacity: 0.62,
+            depthWrite: false,
+          }),
+        )
+        ringAssembly.add(ribbon)
+      }
+
+      const geometryChoices = [
+        new THREE.OctahedronGeometry(0.24, 0),
+        new THREE.IcosahedronGeometry(0.2, 0),
+        new THREE.TetrahedronGeometry(0.23, 0),
+      ]
+      const shards = new THREE.Group()
+      portal.add(shards)
+      for (let index = 0; index < 15; index += 1) {
+        const angle = (index / 15) * Math.PI * 2 + 0.18
+        const distance = 2.85 + (index % 3) * 0.38
+        const material = new THREE.MeshPhysicalMaterial({
+          color: palette[index % palette.length],
+          roughness: 0.18,
+          metalness: 0.12,
+          clearcoat: 1,
+          clearcoatRoughness: 0.12,
+          iridescence: 0.68,
+          iridescenceIOR: 1.3,
+          iridescenceThicknessMinimum: 150,
+          iridescenceThicknessMaximum: 500,
+          transparent: true,
+          opacity: 0.72,
+        })
+        const shard = new THREE.Mesh(
+          geometryChoices[index % geometryChoices.length],
+          material,
+        )
+        shard.position.set(
+          Math.cos(angle) * distance,
+          Math.sin(angle) * distance * 0.72,
+          -0.9 + (index % 4) * 0.52,
+        )
+        shard.rotation.set(index * 0.43, index * 0.29, index * 0.61)
+        shard.scale.setScalar(0.62 + (index % 4) * 0.17)
+        shard.userData = {
+          home: shard.position.clone(),
+          phase: index * 1.31,
+          rate: 0.45 + (index % 5) * 0.11,
+        }
+        shards.add(shard)
+      }
+
+      const motePositions = new Float32Array(84 * 3)
+      for (let index = 0; index < 84; index += 1) {
+        const angle = index * 2.399
+        const radius = 2.2 + ((index * 17) % 29) / 10
+        motePositions[index * 3] = Math.cos(angle) * radius
+        motePositions[index * 3 + 1] = Math.sin(angle) * radius * 0.68
+        motePositions[index * 3 + 2] = ((index % 11) - 5) * 0.18
+      }
+      const moteGeometry = new THREE.BufferGeometry()
+      moteGeometry.setAttribute('position', new THREE.BufferAttribute(motePositions, 3))
+      const motes = new THREE.Points(
+        moteGeometry,
+        new THREE.PointsMaterial({
+          color: 0xf8eee0,
+          size: 0.045,
+          transparent: true,
+          opacity: 0.78,
+          depthWrite: false,
+          sizeAttenuation: true,
+        }),
+      )
+      portal.add(motes)
+
+      resizeListener = () => {
+        if (!canvas || disposed) return
+        const width = Math.max(1, canvas.clientWidth)
+        const height = Math.max(1, canvas.clientHeight)
+        camera.aspect = width / height
+        camera.updateProjectionMatrix()
+        renderer.setSize(width, height, false)
+      }
+      resizeListener()
+      window.addEventListener('resize', resizeListener)
+
+      const startedAt = performance.now()
+      const duration = fastExit ? 1280 : 3600
+      const render = (now) => {
+        if (disposed) return
+        const progress = Math.min((now - startedAt) / duration, 1)
+        const eased = 1 - ((1 - progress) ** 3)
+        const elapsed = (now - startedAt) / 1000
+
+        portal.rotation.set(
+          Math.sin(elapsed * 0.22) * 0.08 + eased * 0.18,
+          Math.sin(elapsed * 0.31) * 0.17 + eased * 0.72,
+          Math.sin(elapsed * 0.18) * 0.08 + eased * 0.12,
+        )
+        portal.scale.setScalar(0.74 + eased * 0.98)
+        ringAssembly.rotation.z = Math.sin(elapsed * 0.2) * 0.08
+        ringAssembly.children.forEach((child) => {
+          if (child.userData.rotationRate) {
+            child.rotation.z += child.userData.rotationRate * 0.008
+          }
+        })
+        shards.children.forEach((shard) => {
+          const { home, phase, rate } = shard.userData
+          shard.position.x = home.x + Math.sin(elapsed * rate + phase) * 0.14
+          shard.position.y = home.y + Math.cos(elapsed * rate + phase) * 0.12
+          shard.rotation.x += 0.004
+          shard.rotation.y += 0.006
+        })
+        camera.position.z = 8.8 - eased * 6.35
+        camera.position.x = Math.sin(elapsed * 0.16) * 0.12
+        camera.position.y = Math.cos(elapsed * 0.18) * 0.1
+        camera.lookAt(0, 0, 0)
+        pearlLight.intensity = 25 + Math.sin(elapsed * 1.2) * 5
+        blueLight.intensity = 22 + Math.cos(elapsed * 0.9) * 5
+
+        renderer.render(scene, camera)
+        if (progress < 1) frameId = window.requestAnimationFrame(render)
+      }
+      frameId = window.requestAnimationFrame(render)
+    }).catch((error) => {
+      if (!disposed) {
+        console.error('The dimensional portal could not be loaded.', error)
+        setWebglUnavailable(true)
+      }
+    })
+
+    return () => {
+      disposed = true
+      disposeScene()
+    }
+  }, [isTransforming, fastExit, reducedMotion])
+
+  return (
+    <div className={`dimensional-portal-layer${webglUnavailable ? ' is-fallback' : ''}`} aria-hidden="true">
+      <canvas className="dimensional-portal-canvas" ref={canvasRef} />
+      <div className="dimensional-portal-fallback">
+        <span className="portal-fallback-ring portal-fallback-ring-outer" />
+        <span className="portal-fallback-ring portal-fallback-ring-middle" />
+        <span className="portal-fallback-ring portal-fallback-ring-inner" />
+        <span className="portal-fallback-shard portal-fallback-shard-one" />
+        <span className="portal-fallback-shard portal-fallback-shard-two" />
+        <span className="portal-fallback-shard portal-fallback-shard-three" />
+      </div>
+    </div>
+  )
+}
+
 function ThreeLineArt({ reducedMotion, isTransforming, openingRef, anchorRef, svgRef }) {
   const canvasRef = useRef(null)
   const isTransformingRef = useRef(isTransforming)
@@ -890,6 +1220,19 @@ function CinematicTransitionLayer({
           0.48 * speed,
         )
       }
+
+      tl.fromTo(
+        '.dimensional-portal-layer',
+        { opacity: 0, scale: 0.78 },
+        { opacity: 1, scale: 1, duration: 0.48 * speed, ease: 'power3.out' },
+        0.04 * speed,
+      )
+      tl.to(
+        '.dimensional-portal-layer',
+        { opacity: 0, scale: 1.48, duration: 0.52 * speed, ease: 'power3.in' },
+        2.95 * speed,
+      )
+      tl.to({}, { duration: 0.52 * speed }, 2.95 * speed)
     })
 
     return () => ctx.revert()
@@ -1088,6 +1431,12 @@ export function OpeningSequence({
         fastExit={fastExit}
         reducedMotion={reducedMotion}
         onComplete={onTransformComplete}
+      />
+
+      <DimensionalPortal
+        isTransforming={isTransforming}
+        fastExit={fastExit}
+        reducedMotion={reducedMotion}
       />
 
       <div className="opening-aura" aria-hidden="true" />

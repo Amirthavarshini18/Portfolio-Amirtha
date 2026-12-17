@@ -12,12 +12,12 @@ import {
 } from './PortfolioSections'
 
 const navigation = [
-  { id: 'person', label: 'The Person', shortLabel: 'Person', title: 'The Person Behind the Pixels' },
-  { id: 'mind', label: 'The Curious Mind', shortLabel: 'Curious Mind', title: 'The Curious Mind' },
-  { id: 'work', label: 'The Work', shortLabel: 'The Work', title: "Things I've Brought to Life" },
-  { id: 'beyond', label: 'Beyond', shortLabel: 'Beyond', title: 'Beyond the Screen' },
-  { id: 'universe', label: 'Universe', shortLabel: 'Universe', title: 'My Little Universe' },
-  { id: 'connect', label: 'Connect', shortLabel: 'Connect', title: "Let's Connect" },
+  { id: 'home', label: 'HOME', shortLabel: 'HOME', title: 'HOME', description: 'Meet the person behind the ideas.', artwork: 'home', accent: '#a94f6a' },
+  { id: 'projects', label: 'PROJECTS', shortLabel: 'PROJECTS', title: 'PROJECTS', description: 'A growing collection of technical work and ideas.', artwork: 'projects', accent: '#b76a2c' },
+  { id: 'achievements', label: 'ACHIEVEMENTS', shortLabel: 'ACHIEVEMENTS', title: 'ACHIEVEMENTS', description: 'Leadership, communication and meaningful milestones.', artwork: 'achievements', accent: '#7650a1' },
+  { id: 'internships', label: 'INTERNSHIPS', shortLabel: 'INTERNSHIPS', title: 'INTERNSHIPS', description: 'Learning through a real-world project at NIT Calicut.', artwork: 'internships', accent: '#267e84' },
+  { id: 'certifications', label: 'CERTIFICATIONS', shortLabel: 'CERTIFICATIONS', title: 'CERTIFICATIONS', description: 'Courses and credentials, published only when verified.', artwork: 'certifications', accent: '#4c7e51' },
+  { id: 'contact', label: 'CONTACT', shortLabel: 'CONTACT', title: 'CONTACT', description: 'Start a thoughtful conversation or collaboration.', artwork: 'contact', accent: '#b64d63' },
 ]
 
 const personalityTraits = [
@@ -53,7 +53,7 @@ function App() {
   const [fastExit, setFastExit] = useState(false)
   const [openingKey, setOpeningKey] = useState(0)
   const [entranceCycle, setEntranceCycle] = useState(0)
-  const [activeSection, setActiveSection] = useState('top')
+  const [activeSection, setActiveSection] = useState('home')
   const [scrollProgress, setScrollProgress] = useState(0)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
   const [discoveredItems, setDiscoveredItems] = useState([])
@@ -179,7 +179,7 @@ function App() {
       )
 
       tl.fromTo(
-        '.shell-content .hero-title-line',
+        '.home-hero-copy h1',
         { opacity: 0, y: 26 },
         {
           opacity: 1,
@@ -234,7 +234,123 @@ function App() {
       )
 
       tl.fromTo(
-        '#person > p, #person > h2, #person .person-story-layout',
+        '.home-portrait-signature',
+        { opacity: 0, scale: 0.88, rotateY: -10 },
+        {
+          opacity: 1,
+          scale: 1,
+          rotateY: 0,
+          duration: 0.9 * speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+        0.24 * speed,
+      )
+
+      tl.fromTo(
+        '.destination-exhibit',
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.55 * speed,
+          stagger: 0.08 * speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+        0.52 * speed,
+      )
+
+      tl.fromTo(
+        '.destination-exhibit--home .art-home-face',
+        { opacity: 0, scale: 0.84, rotateY: -28 },
+        {
+          opacity: 1,
+          scale: 1,
+          rotateY: -11,
+          duration: 1.05 * speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+        0.6 * speed,
+      )
+
+      tl.fromTo(
+        '.destination-exhibit--projects .art-project-cube-one',
+        { opacity: 0, x: 24, y: -18, rotationX: 12, rotationZ: 10 },
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          rotationX: 54,
+          rotationZ: 42,
+          duration: 0.95 * speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+        0.68 * speed,
+      )
+
+      tl.fromTo(
+        '.destination-exhibit--achievements .art-achievement-steps',
+        { opacity: 0, y: 24, z: -10 },
+        {
+          opacity: 1,
+          y: 0,
+          z: 28,
+          duration: 0.9 * speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+        0.76 * speed,
+      )
+
+      tl.fromTo(
+        '.destination-exhibit--internships .art-internship-pathway',
+        { opacity: 0, x: -24, y: 16, rotateY: -16 },
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          rotateY: -8,
+          duration: 1.05 * speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+        0.84 * speed,
+      )
+
+      tl.fromTo(
+        '.destination-exhibit--certifications .art-credential-front',
+        { opacity: 0, rotateY: -78, rotateZ: 15 },
+        {
+          opacity: 1,
+          rotateY: -18,
+          rotateZ: 6,
+          duration: 1.05 * speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+        0.92 * speed,
+      )
+
+      tl.fromTo(
+        '.destination-exhibit--contact .art-contact-signal',
+        { opacity: 0, scale: 0.2, z: 0 },
+        {
+          opacity: 1,
+          scale: 1,
+          z: 60,
+          duration: 0.55 * speed,
+          stagger: 0.15 * speed,
+          ease: 'back.out(1.7)',
+          clearProps: 'transform,opacity',
+        },
+        1 * speed,
+      )
+
+      tl.fromTo(
+        '#home .home-profile-panel, #home .home-universe-panel',
         { opacity: 0, y: 20 },
         {
           opacity: 1,
@@ -266,7 +382,7 @@ function App() {
         setScrollProgress(progress)
 
         const activeLine = window.innerHeight * 0.38
-        let currentSection = 'top'
+        let currentSection = 'home'
         sections.forEach((section) => {
           if (section.getBoundingClientRect().top <= activeLine) {
             currentSection = section.id
@@ -351,23 +467,24 @@ function App() {
       <div
         ref={shellRef}
         className={`phase-one-shell${isOpening && !isTransforming ? ' is-behind-opening' : ''}`}
+        style={{ '--active-accent': activeLocation?.accent ?? '#a94f6a' }}
         inert={isOpening}
       >
         <a className="skip-to-content" href="#main-content">Skip to content</a>
         <header className="site-header">
           <a
             className="brand-mark"
-            href="#top"
-            aria-label="Go to the top"
-            aria-current={activeSection === 'top' ? 'location' : undefined}
+            href="#home"
+            aria-label="Go to HOME"
+            aria-current={activeSection === 'home' ? 'location' : undefined}
           >
             <span>AV</span>
             <small>N J</small>
-            {activeSection === 'top' && <span className="brand-current-indicator" aria-hidden="true" />}
+            {activeSection === 'home' && <span className="brand-current-indicator" aria-hidden="true" />}
           </a>
           <p className="section-status" aria-live="polite">
             <span>NOW IN</span>
-            <strong>{activeSection === 'top' ? 'Portfolio' : activeLocation?.shortLabel}</strong>
+            <strong>{activeLocation?.shortLabel}</strong>
           </p>
           <button
             ref={navToggleRef}
@@ -396,7 +513,7 @@ function App() {
                 onClick={() => {
                   setIsMobileNavOpen(false)
                   setActiveSection(id)
-                  const heading = document.getElementById(id)?.querySelector('h2')
+                  const heading = document.getElementById(id)?.querySelector('h1, h2')
                   if (heading) {
                     window.requestAnimationFrame(() => heading.focus({ preventScroll: true }))
                   }
@@ -420,79 +537,143 @@ function App() {
 
         <main className="site-content" id="main-content" tabIndex={-1} aria-label="Portfolio content">
           <section
-            className="shell-content page-reveal is-visible"
-            id="top"
+            className="home-section page-reveal is-visible"
+            id="home"
             data-page-section
             aria-labelledby="portfolio-title"
           >
-            <svg
-              className="hero-tech-signature"
-              viewBox="0 0 640 420"
-              aria-hidden="true"
-            >
-              <path
-                d="M40 330 C160 220 290 295 410 155 C485 68 560 95 620 40"
-                stroke="#8d7f93"
-                pathLength="1"
-                strokeDasharray="1"
-              />
-              <path
-                d="M80 390 C210 340 340 245 480 265 C555 276 600 225 635 190"
-                stroke="#c38160"
-                pathLength="1"
-                strokeDasharray="1"
-              />
-              <path
-                d="M190 90 C295 160 390 125 510 210 C560 245 605 310 628 360"
-                stroke="#a8bbc8"
-                pathLength="1"
-                strokeDasharray="1"
-              />
-              <circle cx="410" cy="155" r="4" fill="#8d7f93" />
-              <circle cx="480" cy="265" r="3.5" fill="#c38160" />
-              <circle cx="510" cy="210" r="3.5" fill="#8aa4b5" />
-            </svg>
+            <div className="home-hero-stage shell-content">
+              <svg className="hero-tech-signature" viewBox="0 0 640 420" aria-hidden="true">
+                <path d="M40 330 C160 220 290 295 410 155 C485 68 560 95 620 40" stroke="#8d7f93" pathLength="1" strokeDasharray="1" />
+                <path d="M80 390 C210 340 340 245 480 265 C555 276 600 225 635 190" stroke="#c38160" pathLength="1" strokeDasharray="1" />
+                <path d="M190 90 C295 160 390 125 510 210 C560 245 605 310 628 360" stroke="#a8bbc8" pathLength="1" strokeDasharray="1" />
+                <circle cx="410" cy="155" r="4" fill="#8d7f93" />
+                <circle cx="480" cy="265" r="3.5" fill="#c38160" />
+                <circle cx="510" cy="210" r="3.5" fill="#8aa4b5" />
+              </svg>
 
-            <p className="shell-kicker">Amirtha Varshini N J / Identity 001</p>
-            <h1 id="portfolio-title">
-              <span className="hero-title-line">A world shaped by</span>
-              <em className="hero-title-line">curiosity.</em>
-            </h1>
-            <button
-              className="replay-intro-button"
-              type="button"
-              onClick={replayOpening}
-            >
-              Replay opening study <span aria-hidden="true">↺</span>
-            </button>
+              <div className="home-hero-copy">
+                <p className="shell-kicker">COMPUTER SCIENCE &amp; ENGINEERING / SRI ESHWAR COLLEGE OF ENGINEERING</p>
+                <h1 id="portfolio-title" tabIndex={-1}>
+                  AMIRTHA
+                  <em>VARSHINI N J</em>
+                </h1>
+                <p className="home-statement">
+                  Leading with ideas. Speaking with purpose. Building with technology.
+                </p>
+                <p className="home-intro-note">
+                  A Computer Science &amp; Engineering student bringing curiosity,
+                  communication and collaborative leadership to the work I do.
+                </p>
+                <p className="home-roles">
+                  LEADER · PUBLIC SPEAKER · WEB DEVELOPER · DEVOPS ENTHUSIAST
+                </p>
+                <button className="replay-intro-button" type="button" onClick={replayOpening}>
+                  Replay opening study <span aria-hidden="true">↺</span>
+                </button>
+              </div>
+
+              <figure className="home-portrait-signature" aria-label="Continuous-line portrait study">
+                <svg viewBox="0 0 768 768" role="img" aria-labelledby="home-portrait-title">
+                  <title id="home-portrait-title">Amirtha’s continuous-line portrait</title>
+                  <ellipse className="home-portrait-halo" cx="384" cy="384" rx="290" ry="320" />
+                  {PORTRAIT_STROKES.map((stroke, index) => (
+                    <path
+                      className="home-portrait-stroke"
+                      d={stroke.portraitD}
+                      key={stroke.id}
+                      pathLength="1"
+                      style={{ '--portrait-order': index }}
+                    />
+                  ))}
+                  <circle className="home-portrait-node" cx="287" cy="319" r="5" />
+                  <circle className="home-portrait-node" cx="508" cy="393" r="5" />
+                  <circle className="home-portrait-node" cx="400" cy="615" r="4" />
+                </svg>
+                <figcaption>HUMAN CURIOSITY / DIGITAL CRAFT</figcaption>
+              </figure>
+            </div>
+
+            <div className="home-destinations">
+              <div className="destination-gallery-heading">
+                <p>THE PORTFOLIO / SIX PLACES TO BEGIN</p>
+                <h2>Choose where curiosity leads.</h2>
+              </div>
+              <nav className="destination-gallery" aria-label="Portfolio destinations">
+                {navigation.map((destination, index) => (
+                  <a
+                    className={`destination-exhibit destination-exhibit--${destination.id}`}
+                    href={`#${destination.id}`}
+                    key={destination.id}
+                    aria-label={`${destination.label}. ${destination.description}`}
+                    aria-current={activeSection === destination.id ? 'location' : undefined}
+                    onClick={() => {
+                      const heading = document.getElementById(destination.id)?.querySelector('h1, h2')
+                      if (heading) {
+                        window.requestAnimationFrame(() => heading.focus({ preventScroll: true }))
+                      }
+                    }}
+                  >
+                    <span className="destination-exhibit-meta">0{index + 1} / DIGITAL EXHIBIT</span>
+                    <DestinationArtwork id={destination.artwork} />
+                    <span className="destination-exhibit-copy">
+                      <strong>{destination.label}</strong>
+                      <span>{destination.description}</span>
+                      <span className="destination-explore">EXPLORE <i aria-hidden="true">↗</i></span>
+                    </span>
+                  </a>
+                ))}
+              </nav>
+            </div>
+
+            <div className="home-supporting-grid">
+              <section className="home-profile-panel" aria-labelledby="home-story-title">
+                <p className="home-panel-label" id="home-story-title">THE PERSON / BEYOND THE PIXELS</p>
+                <PersonStory onDiscover={recordDiscovery} />
+              </section>
+              <section className="home-universe-panel" aria-labelledby="home-universe-title">
+                <p className="home-panel-label" id="home-universe-title">OFF-SCREEN / SMALL SPARKS</p>
+                <UniverseSection onDiscover={recordDiscovery} />
+              </section>
+            </div>
           </section>
 
-          {navigation.map(({ id, label, title }, index) => (
+          {navigation.filter(({ id }) => id !== 'home').map(({ id, label }, index) => (
             <section
-              className={`anchor-section page-reveal${id === 'person' ? ' anchor-section-person' : ''}`}
+              className={`anchor-section page-reveal section-${id}`}
               id={id}
               key={id}
               data-page-section
               aria-labelledby={`section-${id}`}
             >
-              <p>0{index + 1} / {label}</p>
-              <h2 id={`section-${id}`} tabIndex={-1}>{title}</h2>
-              {id === 'person' && (
-                <PersonStory onDiscover={recordDiscovery} />
-              )}
-              {id === 'mind' && (
-                <MindSection onDiscover={recordDiscovery} />
-              )}
-              {id === 'work' && (
+              <p>0{index + 2} / {label}</p>
+              <h2 id={`section-${id}`} tabIndex={-1}>{label}</h2>
+              {id === 'projects' && (
                 <ProjectsSection onDiscover={recordDiscovery} />
               )}
-              {id === 'beyond' && (
+              {id === 'projects' && (
+                <div className="technical-toolkit">
+                  <p className="home-panel-label">TOOLS / AREAS OF CURIOSITY</p>
+                  <MindSection onDiscover={recordDiscovery} />
+                </div>
+              )}
+              {id === 'achievements' && (
                 <BeyondSection onDiscover={recordDiscovery} />
               )}
-              {id === 'universe' && (
-                <UniverseSection onDiscover={recordDiscovery} />
+              {id === 'internships' && (
+                <InternshipSection />
               )}
-              {id === 'connect' && (
+              {id === 'certifications' && (
+                <div className="certifications-content">
+                  <p className="certifications-note">
+                    I’m keeping this space accurate: there are no verified certification details to share yet.
+                  </p>
+                  <p className="certifications-prompt">
+                    When credentials are ready to be published, they’ll have a proper place here.
+                  </p>
+                </div>
+              )}
+              {id === 'contact' && (
                 <ContactSection
                   navigation={navigation}
                   discoveredCount={discoveredItems.length}
@@ -510,6 +691,147 @@ function App() {
         </main>
       </div>
     </>
+  )
+}
+
+function DestinationArtwork({ id }) {
+  return (
+    <span className={`destination-artwork destination-artwork--${id}`} aria-hidden="true">
+      {id === 'home' && (
+        <svg className="art-home-face" viewBox="100 90 560 590">
+          <ellipse className="art-home-halo" cx="384" cy="382" rx="248" ry="282" />
+          {PORTRAIT_STROKES.map((stroke) => (
+            <path d={stroke.portraitD} key={stroke.id} />
+          ))}
+          <circle cx="287" cy="319" r="6" />
+          <circle cx="508" cy="393" r="6" />
+          <circle cx="400" cy="615" r="5" />
+        </svg>
+      )}
+      {id === 'projects' && (
+        <>
+          <svg className="art-project-blueprint" viewBox="0 0 360 260">
+            <path d="M25 218 180 126 336 213M62 237l155-91 113 66M84 67v112l98 57V124L84 67Zm98 57 96-57v110l-96 59M84 67l100-51 94 51M133 96v110m48-80 97-58" />
+            <path d="m181 126 1 110M20 70h58M280 35h46M28 178h41M292 234h42" />
+            <circle cx="181" cy="126" r="7" />
+            <circle cx="279" cy="67" r="5" />
+            <circle cx="84" cy="67" r="5" />
+          </svg>
+          <span className="art-project-cube art-project-cube-one" />
+          <span className="art-project-cube art-project-cube-two" />
+          <span className="art-project-orbit" />
+        </>
+      )}
+      {id === 'achievements' && (
+        <>
+          <svg className="art-achievement-steps" viewBox="0 0 360 260">
+            <path d="M38 221h70v-44h67v-52h69V77h72" />
+            <path d="M38 238h70v-44h67v-52h69V94h72" />
+            <path d="M73 221v-57m68 13v-67m69 15V70m69 7V39" />
+            <circle cx="108" cy="177" r="9" />
+            <circle cx="175" cy="125" r="9" />
+            <circle cx="244" cy="77" r="9" />
+            <path d="m310 25 7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2 7-14Z" />
+          </svg>
+          <span className="art-achievement-medal"><i /></span>
+          <span className="art-achievement-orbit" />
+        </>
+      )}
+      {id === 'internships' && (
+        <>
+          <svg className="art-internship-pathway" viewBox="0 0 360 260">
+            <path d="M24 215h312M48 215v-80h74v80m22 0V91h76v124m24 0V51h72v164" />
+            <path d="M65 159h40m-40 24h40m57-64h48m-48 24h48m-48 24h48m47-94h44m-44 24h44m-44 24h44" />
+            <path d="M20 92c53-55 102 37 151-19s96 10 168-37" />
+            <circle cx="20" cy="92" r="6" />
+            <circle cx="171" cy="73" r="6" />
+            <circle cx="339" cy="36" r="6" />
+          </svg>
+          <span className="art-internship-pane art-internship-pane-one" />
+          <span className="art-internship-pane art-internship-pane-two" />
+          <span className="art-internship-node" />
+        </>
+      )}
+      {id === 'certifications' && (
+        <>
+          <span className="art-credential art-credential-back" />
+          <span className="art-credential art-credential-front">
+            <i className="art-credential-seal" />
+            <i className="art-credential-line art-credential-line-one" />
+            <i className="art-credential-line art-credential-line-two" />
+            <i className="art-credential-line art-credential-line-three" />
+          </span>
+          <svg className="art-cert-path" viewBox="0 0 360 260">
+            <path d="M31 215c66-26 80-86 143-75s83-48 155-87" />
+            <circle cx="31" cy="215" r="6" />
+            <circle cx="174" cy="140" r="7" />
+            <circle cx="329" cy="53" r="6" />
+          </svg>
+        </>
+      )}
+      {id === 'contact' && (
+        <>
+          <svg className="art-contact-network" viewBox="0 0 360 260">
+            <path d="M53 182 117 67l90 63 92-86M53 182l118 44 36-96 93 66M117 67l154 129M207 130l92-86M117 67l54 159M53 182l246-138" />
+            <circle cx="53" cy="182" r="11" />
+            <circle cx="117" cy="67" r="9" />
+            <circle cx="207" cy="130" r="13" />
+            <circle cx="299" cy="44" r="10" />
+            <circle cx="171" cy="226" r="8" />
+            <circle cx="300" cy="196" r="11" />
+          </svg>
+          <span className="art-contact-signal art-contact-signal-one" />
+          <span className="art-contact-signal art-contact-signal-two" />
+          <span className="art-contact-signal art-contact-signal-three" />
+        </>
+      )}
+    </span>
+  )
+}
+
+function InternshipSection() {
+  return (
+    <div className="internship-content">
+      <p className="section-lede">
+        An internship at NIT Calicut centered on an accreditation support system
+        and the workflows and attainment analytics it brings together.
+      </p>
+      <article className="internship-feature">
+        <div className="internship-feature-art" aria-hidden="true">
+          <svg viewBox="0 0 460 340">
+            <path d="M52 278h358M91 278V144h86v134m26 0V83h92v195m29 0V48h72v230" />
+            <path d="M110 174h48m-48 29h48m-48 29h48m64-119h51m-51 28h51m-51 28h51m-51 28h51m61-127h47m-47 29h47m-47 29h47" />
+            <path d="M38 114c64-64 111 42 177-20s125 18 207-50" />
+            <circle cx="38" cy="114" r="7" />
+            <circle cx="215" cy="94" r="7" />
+            <circle cx="422" cy="44" r="7" />
+          </svg>
+        </div>
+        <div className="internship-feature-copy">
+          <p className="internship-organization">NIT CALICUT / INTERNSHIP PROJECT</p>
+          <h3>Accreditation Support System</h3>
+          <p>
+            The project involves accreditation workflows and attainment analytics.
+            It is presented here as a real project, without filling in unconfirmed
+            implementation details.
+          </p>
+          <dl>
+            <div>
+              <dt>Responsibilities</dt>
+              <dd>Specific individual contributions are being confirmed.</dd>
+            </div>
+            <div>
+              <dt>Technology</dt>
+              <dd>Tools and technologies have not yet been verified.</dd>
+            </div>
+            <div>
+              <dt>Reflection</dt>
+              <dd>A detailed account of the learning and outcomes will be added when confirmed.</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+    </div>
   )
 }
 

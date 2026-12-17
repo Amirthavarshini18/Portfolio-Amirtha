@@ -15,6 +15,7 @@ const skillConnections = [
   'M500 300 C610 390 690 450 770 486',
   'M500 300 C400 390 320 450 230 486',
   'M500 300 C340 300 230 305 150 312',
+  'M500 300 C500 220 500 145 500 78',
 ]
 
 export function MindSection({ onDiscover }) {
@@ -129,12 +130,24 @@ function ProjectCard({ project, onDiscover }) {
             <p>{project.summary}</p>
             <dl>
               <div>
+                <dt>Status</dt>
+                <dd>{project.status}</dd>
+              </div>
+              <div>
+                <dt>Problem</dt>
+                <dd>{project.problem}</dd>
+              </div>
+              <div>
+                <dt>Approach</dt>
+                <dd>{project.approach}</dd>
+              </div>
+              <div>
                 <dt>Technology</dt>
-                <dd>Awaiting verified stack</dd>
+                <dd>Not supplied / pending verification</dd>
               </div>
               <div>
                 <dt>Source / demo</dt>
-                <dd>No verified public link supplied</dd>
+                <dd>No public project link supplied yet</dd>
               </div>
             </dl>
           </div>
@@ -148,8 +161,8 @@ export function ProjectsSection({ onDiscover }) {
   return (
     <div className="projects-content">
       <p className="section-lede">
-        A few named projects, presented with care. I’m keeping technical claims
-        and links out until their details can be verified.
+        A small project gallery spanning workflow support, security testing and
+        early-stage concepts. Status and implementation claims stay explicit.
       </p>
       <div className="projects-grid">
         {projects.map((project) => (
@@ -183,13 +196,13 @@ export function BeyondSection({ onDiscover }) {
     <div className="beyond-content">
       <div className="beyond-intro">
         <p className="section-lede">
-          People are a big part of what keeps me curious. My Toastmasters chapter
-          includes club presidency, alongside the ongoing practice of listening,
+          People are a big part of what keeps me curious. As President of Sri
+          Eshwar Toastmasters Club, I practise leadership alongside listening,
           communicating and bringing people together.
         </p>
         <div className="leadership-role-card">
-          <span>COMMUNITY / TOASTMASTERS</span>
-          <strong>Club presidency</strong>
+          <span>COMMUNITY / SRI ESHWAR TOASTMASTERS CLUB</span>
+          <strong>Club President</strong>
           <p>Leadership is less about having every answer and more about helping a group find its next step.</p>
         </div>
       </div>
@@ -412,7 +425,7 @@ export function ContactSection({
       </div>
 
       <footer className="site-footer">
-        <a className="footer-brand" href="#top">AMIRTHA VARSHINI N J</a>
+        <a className="footer-brand" href="#home">AMIRTHA VARSHINI N J</a>
         <nav aria-label="Footer navigation">
           {navigation.map(({ id, label }) => <a href={`#${id}`} key={id}>{label}</a>)}
         </nav>
