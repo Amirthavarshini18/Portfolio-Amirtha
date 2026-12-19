@@ -138,10 +138,6 @@ function ProjectCard({ project, onDiscover }) {
                 <dd>{project.problem}</dd>
               </div>
               <div>
-                <dt>Approach</dt>
-                <dd>{project.approach}</dd>
-              </div>
-              <div>
                 <dt>Technology</dt>
                 <dd>Not supplied / pending verification</dd>
               </div>
@@ -169,10 +165,6 @@ export function ProjectsSection({ onDiscover }) {
           <ProjectCard key={project.id} project={project} onDiscover={onDiscover} />
         ))}
       </div>
-      <p className="project-additional-note">
-        More full-stack and creative-technology work can be added as its titles,
-        contributions and links are confirmed.
-      </p>
     </div>
   )
 }

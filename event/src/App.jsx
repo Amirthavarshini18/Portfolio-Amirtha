@@ -13,11 +13,11 @@ import {
 
 const navigation = [
   { id: 'home', label: 'HOME', shortLabel: 'HOME', title: 'HOME', description: 'Meet the person behind the ideas.', artwork: 'home', accent: '#a94f6a' },
-  { id: 'projects', label: 'PROJECTS', shortLabel: 'PROJECTS', title: 'PROJECTS', description: 'A growing collection of technical work and ideas.', artwork: 'projects', accent: '#b76a2c' },
-  { id: 'achievements', label: 'ACHIEVEMENTS', shortLabel: 'ACHIEVEMENTS', title: 'ACHIEVEMENTS', description: 'Leadership, communication and meaningful milestones.', artwork: 'achievements', accent: '#7650a1' },
-  { id: 'internships', label: 'INTERNSHIPS', shortLabel: 'INTERNSHIPS', title: 'INTERNSHIPS', description: 'Learning through a real-world project at NIT Calicut.', artwork: 'internships', accent: '#267e84' },
-  { id: 'certifications', label: 'CERTIFICATIONS', shortLabel: 'CERTIFICATIONS', title: 'CERTIFICATIONS', description: 'Courses and credentials, published only when verified.', artwork: 'certifications', accent: '#4c7e51' },
-  { id: 'contact', label: 'CONTACT', shortLabel: 'CONTACT', title: 'CONTACT', description: 'Start a thoughtful conversation or collaboration.', artwork: 'contact', accent: '#b64d63' },
+  { id: 'projects', label: 'PROJECTS', shortLabel: 'PROJECTS', title: 'PROJECTS', artwork: 'projects', accent: '#b76a2c' },
+  { id: 'achievements', label: 'ACHIEVEMENTS', shortLabel: 'ACHIEVEMENTS', title: 'ACHIEVEMENTS', artwork: 'achievements', accent: '#7650a1' },
+  { id: 'internships', label: 'INTERNSHIPS', shortLabel: 'INTERNSHIPS', title: 'INTERNSHIPS', artwork: 'internships', accent: '#267e84' },
+  { id: 'certifications', label: 'CERTIFICATIONS', shortLabel: 'CERTIFICATIONS', title: 'CERTIFICATIONS', artwork: 'certifications', accent: '#4c7e51' },
+  { id: 'contact', label: 'CONTACT', shortLabel: 'CONTACT', title: 'CONTACT', artwork: 'contact', accent: '#b64d63' },
 ]
 
 const personalityTraits = [
@@ -555,15 +555,13 @@ function App() {
               <div className="home-hero-copy">
                 <p className="shell-kicker">COMPUTER SCIENCE &amp; ENGINEERING / SRI ESHWAR COLLEGE OF ENGINEERING</p>
                 <h1 id="portfolio-title" tabIndex={-1}>
-                  AMIRTHA
-                  <em>VARSHINI N J</em>
+                  AMIRTHA <em>VARSHINI N J</em>
                 </h1>
                 <p className="home-statement">
                   Leading with ideas. Speaking with purpose. Building with technology.
                 </p>
                 <p className="home-intro-note">
-                  A Computer Science &amp; Engineering student bringing curiosity,
-                  communication and collaborative leadership to the work I do.
+                  A Computer Science & Engineering student passionate about AI, DevOps, and thoughtful design. As President of the Sri Eshwar Toastmasters Club and a student mentor, I pair technical problem-solving with clear communication and collaborative leadership.
                 </p>
                 <p className="home-roles">
                   LEADER · PUBLIC SPEAKER · WEB DEVELOPER · DEVOPS ENTHUSIAST
@@ -596,7 +594,7 @@ function App() {
 
             <div className="home-destinations">
               <div className="destination-gallery-heading">
-                <p>THE PORTFOLIO / SIX PLACES TO BEGIN</p>
+                <p>MY PORTFOLIO</p>
                 <h2>Choose where curiosity leads.</h2>
               </div>
               <nav className="destination-gallery" aria-label="Portfolio destinations">
@@ -614,7 +612,7 @@ function App() {
                       }
                     }}
                   >
-                    <span className="destination-exhibit-meta">0{index + 1} / DIGITAL EXHIBIT</span>
+                    <span className="destination-exhibit-meta">0{index + 1} |</span>
                     <DestinationArtwork id={destination.artwork} />
                     <span className="destination-exhibit-copy">
                       <strong>{destination.label}</strong>
@@ -812,8 +810,10 @@ function InternshipSection() {
           <h3>Accreditation Support System</h3>
           <p>
             The project involves accreditation workflows and attainment analytics.
-            It is presented here as a real project, without filling in unconfirmed
-            implementation details.
+            It is presented here as a real project.Engineered a full-stack academic analytics platform that automates Outcome-Based Education (OBE) workflows, including
+CO-PO-PSO mapping, Washington Accord knowledge integration, assessment processing, attainment computation, and
+accreditation reporting. Developed a rule-driven attainment engine with Excel-based data ingestion, real-time analytics dashboards,
+and automated report generation, significantly reducing manual effort in accreditation and academic assessment processes.
           </p>
           <dl>
             <div>
