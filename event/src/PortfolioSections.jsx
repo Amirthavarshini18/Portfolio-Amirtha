@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  achievements,
   contactDetails,
   leadershipPractices,
   personalNotes,
@@ -225,6 +226,18 @@ export function BeyondSection({ onDiscover }) {
           Specific dates, club details and event milestones can be added once confirmed.
         </p>
       </div>
+
+      <section className="achievements-list" aria-labelledby="achievement-highlights">
+        <p className="editorial-label" id="achievement-highlights">Achievement highlights</p>
+        <ul>
+          {achievements.map((achievement) => (
+            <li key={achievement.id}>
+              <span>{achievement.index}</span>
+              <strong>{achievement.title}</strong>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="butterfly-note">
         <button

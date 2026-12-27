@@ -556,6 +556,41 @@
   font: italic 11px/1.5 Georgia, serif;
 }
 
+.achievements-list {
+  grid-column: 1 / -1;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid rgba(53, 56, 59, 0.14);
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.achievements-list ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(28px, 5vw, 64px);
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievements-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 58px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(53, 56, 59, 0.12);
+}
+
+.achievements-list li > span {
+  color: #8d7f93;
+  font: 700 8px/1 'Courier New', monospace;
+}
+
+.achievements-list li > strong {
+  color: #454747;
+  font: 400 15px/1.45 Georgia, serif;
+}
+
 .butterfly-note {
   grid-column: 1 / -1;
   display: flex;
@@ -1002,6 +1037,10 @@
   }
 
   .beyond-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .achievements-list ul {
     grid-template-columns: minmax(0, 1fr);
   }
 

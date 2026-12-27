@@ -151,6 +151,34 @@ export const leadershipPractices = [
   },
 ]
 
+export const achievements = [
+  {
+    id: 'sih-2025',
+    index: '01',
+    title: 'Shortlisted in SIH 2025',
+  },
+  {
+    id: 'toastmasters-president',
+    index: '02',
+    title: 'President of Sri Eshwar Toastmasters Club',
+  },
+  {
+    id: 'student-mentor',
+    index: '03',
+    title: 'Serving as Student Mentor',
+  },
+  {
+    id: 'mun-lead',
+    index: '04',
+    title: 'Student Lead of MUN at College Level',
+  },
+  {
+    id: 'evaluation-speech-winner',
+    index: '05',
+    title: 'Winner of Evaluation Speech Contest - Toastmasters (Club Level)',
+  },
+]
+
 export const personalNotes = [
   {
     id: 'nature',
